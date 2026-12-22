@@ -106,3 +106,39 @@ resource "aws_iam_role" "replication" {
     }]
   })
 }
+resource "aws_s3_bucket_versioning" "replica" {
+  provider = aws.replica
+  bucket   = aws_s3_bucket.replica.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+resource "aws_iam_role_policy" "replication" {
+  name = "student-data-replication-policy"
+  role = aws_iam_role.replication.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetReplicationConfiguration",
+          "s3:ListBucket"
+        ]
+        Resource = aws_s3_bucket.student_data.arn
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetObjectVersionForReplication",
+          "s3:GetObjectVersionAcl",
+          "s3:ReplicateObject",
+          "s3:ReplicateDelete"
+        ]
+        Resource = "${aws_s3_bucket.student_data.arn}/*"
+      }
+    ]
+  })
+}
