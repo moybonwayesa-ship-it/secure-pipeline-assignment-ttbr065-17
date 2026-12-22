@@ -32,3 +32,28 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "student_data" {
     }
   }
 }
+
+resource "aws_s3_bucket_lifecycle_configuration" "student_data" {
+  bucket = aws_s3_bucket.student_data.id
+
+  rule {
+    id     = "delete-old-files"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 365
+    }
+  }
+}
+
+resource "aws_s3_bucket_logging" "student_data" {
+  bucket        = aws_s3_bucket.student_data.id
+  target_bucket = aws_s3_bucket.student_data.id
+  target_prefix = "logs/"
+}
+
+resource "aws_s3_bucket_notification" "student_data" {
+  bucket = aws_s3_bucket.student_data.id
+}
