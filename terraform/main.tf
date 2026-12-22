@@ -45,9 +45,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "student_data" {
     expiration {
       days = 365
     }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
   }
 }
-
 resource "aws_s3_bucket_logging" "student_data" {
   bucket        = aws_s3_bucket.student_data.id
   target_bucket = aws_s3_bucket.student_data.id
