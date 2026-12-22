@@ -1,3 +1,11 @@
+provider "aws" {
+  region = "us-east-1"
+}
+
+provider "aws" {
+  alias  = "replica"
+  region = "us-west-2"
+}
 resource "aws_s3_bucket" "student_data" {
   bucket = "my-insecure-student-data-bucket-2026"
 
@@ -59,4 +67,42 @@ resource "aws_s3_bucket_logging" "student_data" {
 
 resource "aws_s3_bucket_notification" "student_data" {
   bucket = aws_s3_bucket.student_data.id
+}
+resource "aws_s3_bucket_replication_configuration" "student_data" {
+  bucket = aws_s3_bucket.student_data.id
+  role   = aws_iam_role.replication.arn
+
+  rule {
+    id     = "replicate-student-data"
+    status = "Enabled"
+
+    filter {}
+
+    destination {
+      bucket        = aws_s3_bucket.replica.arn
+      storage_class = "STANDARD"
+    }
+  }
+}
+resource "aws_s3_bucket" "replica" {
+  provider = aws.replica
+  bucket   = "my-student-data-replica-2026-ttbr06517"
+
+  tags = {
+    Name = "Student Data Replica"
+  }
+}
+resource "aws_iam_role" "replication" {
+  name = "student-data-replication-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Principal = {
+        Service = "s3.amazonaws.com"
+      }
+      Action = "sts:AssumeRole"
+    }]
+  })
 }
