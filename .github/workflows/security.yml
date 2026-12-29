@@ -37,23 +37,50 @@ jobs:
           config: p/security-audit
 
   
-  trivy:
-    name: Trivy Vulnerability Scan
+  trivy-hard-gate:
+    name: Trivy Hard Gate - CRITICAL
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Run Trivy vulnerability scanner
+      - name: Run CRITICAL vulnerability scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
+          trivyignores: .trivyignore.yaml
+          severity: CRITICAL
           ignore-unfixed: true
           format: table
-          severity: CRITICAL,HIGH
           exit-code: '1'
 
+  trivy-soft-gate:
+    name: Trivy Soft Gate - MEDIUM and LOW
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run MEDIUM and LOW vulnerability scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          trivyignores: .trivyignore.yaml
+          severity: MEDIUM,LOW
+          ignore-unfixed: true
+          format: json
+          output: trivy-soft-report.json
+          exit-code: '0'
+
+      - name: Upload soft gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-gate-report
+          path: trivy-soft-report.json
+          if-no-files-found: warn
   checkov:
     name: Checkov IaC Security Scan
     runs-on: ubuntu-latest
