@@ -1,0 +1,17 @@
+policy:
+  hard_gate:
+    severity:
+      - CRITICAL
+    action: fail
+
+  soft_gate:
+    severity:
+      - MEDIUM
+      - LOW
+    action: warn
+
+  exceptions:
+    - id: CVE-2021-23337
+      action: ignore
+      reason: Temporary exception for assignment demonstration
+      expires: 2027-01-28
