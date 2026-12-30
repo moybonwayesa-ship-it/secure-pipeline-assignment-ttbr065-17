@@ -1,6 +1,6 @@
 const config = {
-    appName: "Secure CI/CD Assignment",
-    awsKey: "AKIAIOSFODNN7EXAMPLE"
+  awsAccessKeyId: process.env.AWS_KEY,
+  region: "us-east-1"
 };
 
 module.exports = config;
